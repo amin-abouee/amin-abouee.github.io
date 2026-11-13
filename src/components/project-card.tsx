@@ -78,7 +78,7 @@ export function ProjectCard({
   return (
     <div
       className={cn(
-        "flex flex-col h-full border border-border rounded-xl overflow-hidden hover:ring-2 cursor-pointer hover:ring-muted transition-all duration-200",
+        "group/card flex flex-col h-full border border-border/80 bg-card/40 rounded-xl overflow-hidden hover:border-foreground/25 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200",
         className
       )}
     >
@@ -114,8 +114,8 @@ export function ProjectCard({
                 onClick={(e) => e.stopPropagation()}
               >
                 <Badge
-                  className="flex items-center gap-1.5 text-xs bg-black text-white hover:bg-black/90"
-                  variant="default"
+                  className="flex items-center gap-1.5 text-xs bg-background/85 backdrop-blur-md text-foreground border border-border hover:bg-background"
+                  variant="secondary"
                 >
                   {link.icon}
                   {link.type}
@@ -125,16 +125,22 @@ export function ProjectCard({
           </div>
         )}
       </div>
-      <div className="p-6 flex flex-col gap-3 flex-1">
+      <div className="p-5 flex flex-col gap-3 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h3 className="font-semibold">{title}</h3>
-            <time className="text-xs text-muted-foreground">{dates}</time>
+            <Link
+              href={href || "#"}
+              {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              className="font-semibold hover:text-amber-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm w-fit"
+            >
+              <h3>{title}</h3>
+            </Link>
+            <time className="font-mono text-[11px] text-muted-foreground">{dates}</time>
           </div>
           <Link
             href={href || "#"}
             {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-            className="text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
+            className="text-muted-foreground group-hover/card:text-foreground group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
             aria-label={`Open ${title}`}
           >
             <ArrowUpRight className="h-4 w-4" aria-hidden />

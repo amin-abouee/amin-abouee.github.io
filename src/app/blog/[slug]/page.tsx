@@ -103,9 +103,7 @@ export default async function Blog({
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
     description: post.summary,
-    image: post.image
-      ? `${DATA.url}${post.image}`
-      : `${DATA.url}/blog/${slug}/opengraph-image`,
+    ...(post.image && { image: `${DATA.url}${post.image}` }),
     url: `${DATA.url}/blog/${slug}`,
     author: {
       "@type": "Person",

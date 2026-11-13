@@ -8,16 +8,18 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { FlickeringGrid } from "@/components/magicui/flickering-grid";
 
+import Link from "next/link";
+
 const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-geist-sans",
   weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-mono",
+  variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
@@ -83,8 +85,37 @@ export default function RootLayout({
                 }}
               />
             </div>
-            <div className="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
+            <div className="relative z-10 max-w-3xl mx-auto py-12 pb-28 sm:py-24 sm:pb-32 px-6">
               {children}
+              <footer className="mt-20 pt-8 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+                <p>
+                  © {new Date().getFullYear()} {DATA.name} · {DATA.location}
+                </p>
+                <nav className="flex items-center gap-4" aria-label="Footer navigation">
+                  <Link href="/" className="hover:text-foreground transition-colors">
+                    Home
+                  </Link>
+                  <Link href="/blog" className="hover:text-foreground transition-colors">
+                    Blog
+                  </Link>
+                  <a
+                    href={DATA.contact.social.GitHub.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href={DATA.contact.social.LinkedIn.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    LinkedIn
+                  </a>
+                </nav>
+              </footer>
             </div>
             <Navbar />
           </TooltipProvider>

@@ -16,24 +16,32 @@ function extractLanguage(className?: string): string {
 
 export function CodeBlock({ children, ...props }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
-  const [{ html, className, title }, setRenderState] = useState<{
+  const [{ html, className, title, codeText }, setRenderState] = useState<{
     html: string;
     className: string;
     title: string | null;
-  }>({ html: "", className: "", title: null });
+    codeText: string;
+  }>({ html: "", className: "", title: null, codeText: "" });
   const preRef = useRef<HTMLPreElement>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const pre = preRef.current;
     const codeEl = pre?.querySelector("code");
     if (!pre || !codeEl) return;
 
-    const codeText = codeEl.textContent || "";
+    const rawCode = codeEl.textContent || "";
     const lang = extractLanguage(codeEl.className);
     const nextTitle = codeEl.getAttribute("data-title");
     const nextClassName = codeEl.className || "";
 
-    void codeToHtml(codeText, {
+    void codeToHtml(rawCode, {
       lang: lang as any,
       themes: {
         light: "github-light",
@@ -48,20 +56,27 @@ export function CodeBlock({ children, ...props }: CodeBlockProps) {
           html: doc.querySelector("code")?.innerHTML ?? "",
           className: nextClassName,
           title: nextTitle,
+          codeText: rawCode,
         });
       })
       .catch((error) => {
         console.error("Failed to highlight code:", error);
-        setRenderState({ html: "", className: nextClassName, title: nextTitle });
+        setRenderState({
+          html: "",
+          className: nextClassName,
+          title: nextTitle,
+          codeText: rawCode,
+        });
       });
   }, [children]);
 
   const handleCopy = async () => {
-    const code = preRef.current?.textContent || "";
+    const code = codeText || preRef.current?.querySelector("code")?.textContent || "";
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       console.error("Failed to copy code:", error);
     }

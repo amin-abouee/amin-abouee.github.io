@@ -15,25 +15,25 @@ const BLUR_FADE_DELAY = 0.04;
 
 export default function Page() {
   return (
-    <main className="min-h-dvh flex flex-col gap-14 relative">
+    <main className="min-h-dvh flex flex-col gap-16 relative">
       <section id="hero">
-        <div className="mx-auto w-full max-w-2xl space-y-8">
-          <div className="gap-2 gap-y-6 flex flex-col md:flex-row justify-between">
-            <div className="gap-2 flex flex-col order-2 md:order-1">
+        <div className="mx-auto w-full space-y-6">
+          <div className="gap-6 flex flex-col md:flex-row md:items-center justify-between">
+            <div className="gap-3 flex flex-col order-2 md:order-1">
               <BlurFadeText
                 delay={BLUR_FADE_DELAY}
-                className="text-3xl font-semibold tracking-tighter sm:text-4xl lg:text-5xl"
+                className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
                 yOffset={8}
                 text={`I am ${DATA.name}`}
               />
               <BlurFadeText
-                className="text-muted-foreground max-w-[600px] md:text-lg lg:text-xl"
-                delay={BLUR_FADE_DELAY}
+                className="text-muted-foreground max-w-[580px] text-base md:text-lg leading-relaxed"
+                delay={BLUR_FADE_DELAY * 1.5}
                 text={DATA.description}
               />
             </div>
-            <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
-              <Avatar className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted">
+            <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2 shrink-0">
+              <Avatar className="size-24 md:size-32 border border-border rounded-full shadow-lg ring-4 ring-muted/60">
                 <AvatarImage
                   alt={DATA.name}
                   src={DATA.avatarUrl}
@@ -48,10 +48,10 @@ export default function Page() {
       <section id="about">
         <div className="flex min-h-0 flex-col gap-y-4">
           <BlurFade delay={BLUR_FADE_DELAY * 3}>
-            <h2 className="text-xl font-bold">About</h2>
+            <h2 className="text-xl font-bold tracking-tight">About</h2>
           </BlurFade>
           <BlurFade delay={BLUR_FADE_DELAY * 4}>
-            <div className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
+            <div className="prose max-w-prose text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
               <Markdown>
                 {DATA.summary}
               </Markdown>
@@ -60,9 +60,9 @@ export default function Page() {
         </div>
       </section>
       <section id="work">
-        <div className="flex min-h-0 flex-col gap-y-6">
+        <div className="flex min-h-0 flex-col gap-y-5">
           <BlurFade delay={BLUR_FADE_DELAY * 5}>
-            <h2 className="text-xl font-bold">Work Experience</h2>
+            <h2 className="text-xl font-bold tracking-tight">Work Experience</h2>
           </BlurFade>
           <BlurFade delay={BLUR_FADE_DELAY * 6}>
             <WorkSection />
@@ -70,11 +70,11 @@ export default function Page() {
         </div>
       </section>
       <section id="education">
-        <div className="flex min-h-0 flex-col gap-y-6">
+        <div className="flex min-h-0 flex-col gap-y-5">
           <BlurFade delay={BLUR_FADE_DELAY * 7}>
-            <h2 className="text-xl font-bold">Education</h2>
+            <h2 className="text-xl font-bold tracking-tight">Education</h2>
           </BlurFade>
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-3">
             {DATA.education.map((education, index) => (
               <BlurFade
                 key={education.school}
@@ -84,31 +84,31 @@ export default function Page() {
                   href={education.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-x-3 justify-between group"
+                  className="flex items-center gap-x-3 justify-between group rounded-xl border border-transparent hover:border-border/80 hover:bg-card/50 p-2.5 -mx-2.5 transition-colors"
                 >
                   <div className="flex items-center gap-x-3 flex-1 min-w-0">
                     {education.logoUrl ? (
                       <img
                         src={education.logoUrl}
                         alt={education.school}
-                        className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border overflow-hidden object-contain flex-none"
+                        className="size-9 md:size-10 p-1 border rounded-full shadow-xs ring-2 ring-border/50 overflow-hidden object-contain flex-none bg-background"
                       />
                     ) : (
-                      <div className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border bg-muted flex-none" />
+                      <div className="size-9 md:size-10 p-1 border rounded-full shadow-xs ring-2 ring-border/50 bg-muted flex-none" />
                     )}
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <div className="font-semibold leading-none flex items-center gap-2">
-                        {education.school}
-                        <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden />
+                      <div className="font-semibold leading-snug flex items-center gap-1.5">
+                        <span className="truncate">{education.school}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden />
                       </div>
                       <div className="font-sans text-sm text-muted-foreground">
                         {education.degree}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground text-right flex-none">
+                  <div className="flex items-center gap-1 font-mono text-xs tabular-nums text-muted-foreground text-right flex-none">
                     <span>
-                      {education.start} - {education.end}
+                      {education.start} – {education.end}
                     </span>
                   </div>
                 </Link>
@@ -118,26 +118,26 @@ export default function Page() {
         </div>
       </section>
       <section id="skills">
-        <div className="flex min-h-0 flex-col gap-y-4">
+        <div className="flex min-h-0 flex-col gap-y-5">
           <BlurFade delay={BLUR_FADE_DELAY * 9}>
-            <h2 className="text-xl font-bold">Skills</h2>
+            <h2 className="text-xl font-bold tracking-tight">Skills</h2>
           </BlurFade>
-          <div className="flex flex-col gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {DATA.skills.map((group, groupIndex) => (
-              <div key={group.category} className="flex flex-col gap-2">
+              <div key={group.category} className="flex flex-col gap-2.5 rounded-xl border border-border/60 bg-card/30 p-4">
                 <BlurFade delay={BLUR_FADE_DELAY * 10 + groupIndex * 0.05}>
-                  <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <h3 className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     {group.category}
                   </h3>
                 </BlurFade>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {group.items.map((item, id) => (
                     <BlurFade
                       key={item}
                       delay={BLUR_FADE_DELAY * 10 + groupIndex * 0.05 + id * 0.02}
                     >
-                      <div className="border bg-background border-border ring-2 ring-border/20 rounded-xl h-8 w-fit px-4 flex items-center gap-2">
-                        <span className="text-foreground text-sm font-medium">{item}</span>
+                      <div className="border bg-background/80 border-border hover:border-foreground/30 rounded-lg h-7 w-fit px-2.5 flex items-center transition-colors">
+                        <span className="text-foreground text-xs font-medium">{item}</span>
                       </div>
                     </BlurFade>
                   ))}

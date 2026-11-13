@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { DATA } from "@/data/resume";
+import { ChevronDown } from "lucide-react";
 import VideoGallery from "@/components/video-gallery";
 import InlineVideo from "@/components/inline-video";
 
@@ -35,35 +36,42 @@ export default function WorkSection() {
     <Accordion
       type="single"
       collapsible
-      className="w-full grid gap-6"
+      className="w-full grid gap-3"
     >
       {DATA.work.map((work) => (
         <AccordionItem
           key={work.company}
           value={work.company}
-          className="w-full border-b-0 grid gap-2"
+          className="w-full border border-border/60 rounded-xl px-3.5 py-2.5 bg-card/30 hover:border-border transition-colors"
         >
-          <AccordionTrigger className="hover:no-underline p-0 cursor-pointer transition-colors rounded-none group [&>svg]:hidden">
+          <AccordionTrigger className="hover:no-underline p-0 cursor-pointer transition-colors rounded-none group [&>svg.lucide-chevron-down-radix]:hidden">
             <div className="flex items-center gap-x-3 justify-between w-full text-left">
               <div className="flex items-center gap-x-3 flex-1 min-w-0">
                 <LogoImage src={work.logoUrl} alt={work.company} />
                 <div className="flex-1 min-w-0 gap-0.5 flex flex-col">
-                  <div className="font-semibold leading-none flex items-center gap-2">
-                    {work.company}
+                  <div className="font-semibold leading-snug flex items-center gap-2">
+                    <span className="truncate">{work.company}</span>
                   </div>
                   <div className="font-sans text-sm text-muted-foreground">
                     {work.title}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground text-right flex-none">
-                <span>
-                  {work.start} - {work.end ?? "Present"}
+              <div className="flex items-center gap-2 font-mono text-xs tabular-nums text-muted-foreground text-right flex-none">
+                <span className="hidden sm:inline">
+                  {work.start} – {work.end ?? "Present"}
                 </span>
+                <ChevronDown
+                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180"
+                  aria-hidden
+                />
               </div>
             </div>
           </AccordionTrigger>
-          <AccordionContent className="p-0 ml-13 flex flex-col gap-3 text-xs sm:text-sm text-muted-foreground">
+          <AccordionContent className="p-0 pt-3 ml-11 md:ml-13 flex flex-col gap-3 text-xs sm:text-sm text-muted-foreground">
+            <div className="font-mono text-[11px] text-muted-foreground/80 sm:hidden">
+              {work.start} – {work.end ?? "Present"}
+            </div>
             <p>{work.description}</p>
             {work.highlights.length > 0 && (
               <ul className="flex list-disc flex-col gap-3 pl-4 marker:text-muted-foreground">
