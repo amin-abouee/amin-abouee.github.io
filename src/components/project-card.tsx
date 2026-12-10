@@ -103,38 +103,32 @@ export function ProjectCard({
             <div className="w-full h-48 bg-muted" />
           )}
         </Link>
-        {links && links.length > 0 && (
-          <div className="absolute top-2 right-2 flex flex-wrap gap-2">
-            {links.map((link, idx) => (
-              <Link
-                href={link.href}
-                key={idx}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Badge
-                  className="flex items-center gap-1.5 text-xs bg-background/85 backdrop-blur-md text-foreground border border-border hover:bg-background"
-                  variant="secondary"
-                >
-                  {link.icon}
-                  {link.type}
-                </Badge>
-              </Link>
-            ))}
-          </div>
-        )}
       </div>
       <div className="p-5 flex flex-col gap-3 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <Link
-              href={href || "#"}
-              {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              className="font-semibold hover:text-amber-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm w-fit"
-            >
-              <h3>{title}</h3>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              {links?.map((link, idx) => (
+                <Link
+                  key={idx}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={link.type}
+                  title={link.type}
+                  className="inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/40 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {link.icon}
+                </Link>
+              ))}
+              <Link
+                href={href || "#"}
+                {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                className="font-semibold hover:text-amber-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm w-fit"
+              >
+                <h3>{title}</h3>
+              </Link>
+            </div>
             <time className="font-mono text-[11px] text-muted-foreground">{dates}</time>
           </div>
           <Link

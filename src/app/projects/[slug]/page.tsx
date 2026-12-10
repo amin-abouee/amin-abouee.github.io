@@ -118,8 +118,8 @@ function PoseGraphTable({ datasets }: { datasets: PoseDataset[] }) {
           <tr className="bg-muted/40">
             {th("Dataset")}
             {th("Solver")}
-            {th("Final Cost")}
-            {th("cost/(m−n)")}
+            {th("Final χ²")}
+            {th("χ²ν")}
             {th("Time (ms)")}
             {th("Iters")}
           </tr>
@@ -161,7 +161,8 @@ function BaTable({ datasets }: { datasets: BaDataset[] }) {
           <tr className="bg-muted/40">
             {th("Dataset")}
             {th("Solver")}
-            {th("Final RMSE (px)")}
+            {th("Huber RMSE (px)")}
+            {th("L2 RMSE (px)")}
             {th("Time (s)")}
             {th("Iters")}
           </tr>
@@ -183,6 +184,7 @@ function BaTable({ datasets }: { datasets: BaDataset[] }) {
                 ) : null}
                 {td(r.solver, `text-xs ${r.solver.includes("apex") ? "text-amber-600 dark:text-amber-400 font-medium" : "text-muted-foreground"}`)}
                 {td(r.rmse, `${mono} ${r.bestRmse ? best : ""}`)}
+                {td(r.l2, mono)}
                 {td(r.time, `${mono} ${r.bestTime ? best : ""}`)}
                 {td(r.iters, mono)}
               </tr>
@@ -258,7 +260,7 @@ export async function generateMetadata({
 const PUBLISHED_CRATES = new Set([
   "apex-solver",
   "apex-manifolds",
-  "apex-camera-models",
+  "apex-sensor-models",
   "apex-io",
 ]);
 
@@ -269,12 +271,13 @@ async function VersionBadge({ slug, version }: { slug: string; version: string }
 
   let latest = version;
   try {
-    const res = await fetch(`https://img.shields.io/crates/v/${slug}.json`, {
+    const res = await fetch(`https://crates.io/api/v1/crates/${slug}`, {
+      headers: { "User-Agent": "amin-abouee.github.io" },
       signal: AbortSignal.timeout(5000),
     });
     if (res.ok) {
-      const data = (await res.json()) as { message?: string };
-      latest = data.message?.replace(/^v/, "") || version;
+      const data = (await res.json()) as { crate?: { max_version?: string } };
+      latest = data.crate?.max_version || version;
     }
   } catch {
     // keep the version from the data files when crates.io is unreachable
@@ -456,9 +459,9 @@ export default async function ProjectDetail({
   if (slug !== "apex-solver") notFound();
 
   const chartCaption =
-    "Benchmarks compared against Ceres 2.2.0, GTSAM 4.3.0, g2o, factrs and tiny-solver; Levenberg-Marquardt throughout.";
+    "Benchmarks compared against Ceres 2.2.0, GTSAM 4.3.0, g2o, factrs 0.3.0 and tiny-solver 0.19.0; Levenberg-Marquardt throughout.";
   const poseGraphCaption = `${chartCaption} apex solver uses sparse Cholesky for pose-graph optimization.`;
-  const baCaption = `${chartCaption} apex solver uses the matrix-free ImplicitSparseSchur for bundle adjustment.`;
+  const baCaption = `${chartCaption} apex solver runs both the matrix-free ImplicitSparseSchur and the explicit sparse-Cholesky Schur.`;
 
   return (
     <article className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-16 sm:py-20">
@@ -568,9 +571,12 @@ export default async function ProjectDetail({
           <h3 className="text-lg font-semibold">Bundle adjustment (self-calibration)</h3>
           <p className="text-xs text-muted-foreground sm:text-sm">
             Large-scale BAL datasets: camera poses, 3D landmarks and intrinsics optimized{" "}
-            <em>simultaneously</em>, Huber loss (δ = 1 px) for every solver. apex runs its library
-            default, the matrix-free <span className="font-mono">ImplicitSparseSchur</span> (Schur-Jacobi
-            preconditioner, forced to η = 1e-2), capped at 20 LM iterations.
+            <em>simultaneously</em>, Huber loss (δ = 1 px) for every solver. apex runs both the
+            matrix-free <span className="font-mono">ImplicitSparseSchur</span> (Schur-Jacobi
+            preconditioner, forcing sequence η = 1e-2) and{" "}
+            <span className="font-mono">ExplicitSparseSchur / Sparse</span>, capped at 20 LM
+            iterations. Huber-RMSE is the optimized objective; L2-RMSE is the unweighted
+            reprojection error.
           </p>
           <BaTable datasets={bundleAdjustment} />
           <BarChart
@@ -585,12 +591,15 @@ export default async function ProjectDetail({
         </div>
 
         <div className="flex flex-col gap-4">
-          <h3 className="text-lg font-semibold">Schur solver comparison</h3>
+          <h3 className="text-lg font-semibold">Schur solver comparison (historical 1.5.0 sweep)</h3>
           <p className="text-xs text-muted-foreground sm:text-sm">
-            All four sparse Schur configurations on the same four datasets, 3 runs each.
-            <span className="font-mono"> ExplicitSparseSchur / Sparse</span> solves the reduced
+            All four sparse Schur configurations on the same four datasets, 3 runs each, recorded
+            on 1.5.0 with <span className="font-mono">parameter_tolerance = 1e-8</span> — superseded
+            by the 1.7.0 runs above.{" "}
+            <span className="font-mono">ExplicitSparseSchur / Sparse</span> solves the reduced
             system exactly (RMSE reference); the two PCG paths stop on the forcing sequence, so
-            their steps are deliberately inexact.
+            their steps are deliberately inexact. The early stops on Trafalgar/Dubrovnik/Venice are
+            the tolerance interacting with degenerate BAL focal lengths.
           </p>
           <SchurTable datasets={schurComparison} />
           <BarChart

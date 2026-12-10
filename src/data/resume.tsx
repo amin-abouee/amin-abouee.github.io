@@ -11,7 +11,7 @@ export const DATA = {
   description:
     "Senior Robotics & Computer Vision Engineer — SLAM, visual-inertial odometry and state estimation for autonomous systems.",
   summary:
-    "I am a robotics and computer vision engineer with 10+ years of experience building real-time autonomy and perception stacks for autonomous vehicles and robotic platforms across aerial, ground, and automotive domains. My work focuses on optimization-based SLAM, visual-inertial odometry (VIO), 3D mapping, re-localization and obstacle avoidance, shipped in production C++ on NVIDIA Jetson with ROS 2, from automotive surround perception to AR tracking and UAV navigation.\n\nAlongside that, I am building APEX, my personal open-source project: a growing family of Rust crates for nonlinear least-squares estimation, from bundle adjustment and pose-graph optimization to camera models, Lie-group manifolds and robotics data input and output. It turns my hands-on experience with nonlinear least squares, robust losses and manifold-aware optimization into libraries others can use. My interests sit between geometry, nonlinear optimization and learning-based methods: making state estimation more accurate, efficient, and deployable on resource-constrained platforms.",
+    "I am a robotics and computer vision engineer with 10+ years of experience building real-time autonomy and perception stacks for autonomous vehicles and robotic platforms across aerial, ground, and automotive domains. My work focuses on optimization-based SLAM, visual-inertial odometry (VIO), 3D mapping, re-localization and obstacle avoidance, shipped in production C++ on NVIDIA Jetson with ROS 2, from automotive surround perception to AR tracking and UAV navigation.\n\nAlongside that, I am building APEX, my personal open-source project: a growing family of Rust crates for nonlinear least-squares estimation, from bundle adjustment and pose-graph optimization to sensor models, Lie-group manifolds and robotics data input and output. It turns my hands-on experience with nonlinear least squares, robust losses and manifold-aware optimization into libraries others can use. My interests sit between geometry, nonlinear optimization and learning-based methods: making state estimation more accurate, efficient, and deployable on resource-constrained platforms.",
   avatarUrl: "/me.jpg",
   skills: [
     {
@@ -168,7 +168,7 @@ export const DATA = {
       dates: "2025 - Present",
       active: true,
       description:
-        "High-performance nonlinear least-squares solver in pure Rust for factor-graph optimization — bundle adjustment, pose-graph optimization, sliding-window/fixed-lag smoothing and sensor fusion. Manifold-aware Lie groups with analytic Jacobians, ~60 factors, explicit & implicit (matrix-free) Schur solvers. Fastest on 5 of 8 pose-graph benchmarks vs Ceres, GTSAM, g2o, factrs and tiny-solver; only solver besides g2o to finish the 5 M-observation Venice BA within the time limit. **Details & benchmarks →**",
+        "High-performance nonlinear least-squares solver in pure Rust for factor-graph optimization — bundle adjustment, pose-graph optimization, sliding-window/fixed-lag smoothing and sensor fusion. Manifold-aware Lie groups with analytic Jacobians, ~60 factors, explicit & implicit (matrix-free) Schur solvers. Fastest Rust solver on all four 3D pose-graph benchmarks, 2.1× faster than GTSAM on cubicle, and the lowest Huber-RMSE on 3 of 4 BAL datasets. **Details & benchmarks →**",
       technologies: [
         "Rust",
         "Nonlinear Optimization",
@@ -180,6 +180,11 @@ export const DATA = {
           type: "Source",
           href: "https://github.com/amin-abouee/apex-solver",
           icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Website",
+          href: "https://amin-abouee.github.io/apex-solver/",
+          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "/apex-solver-icon-light.jpg",
@@ -205,22 +210,27 @@ export const DATA = {
       video: "",
     },
     {
-      title: "apex camera models",
-      href: "/projects/apex-camera-models",
+      title: "apex sensor models",
+      href: "/projects/apex-sensor-models",
       dates: "2025 - Present",
       active: true,
       description:
-        "Twelve camera projection models — pinhole and its two BAL variants, RadTan/Brown–Conrady, Kannala-Brandt, Fisheye62/624, double-sphere, EUCM, UCM, FOV and f-theta — with analytic projection, unprojection and Jacobians; distortion handled at projection time, no rectification by design. 0.5.0 adds Project Aria fisheye models, exact and fitting conversions between models (convert_camera) and hierarchical errors. [Read more on GitHub →](https://github.com/amin-abouee/apex-solver/tree/main/crates/apex-camera-models)",
-      technologies: ["Rust", "Computer Vision", "Camera Models"],
+        "Sensor models for robotics and SLAM in three modules: twelve camera projection models with analytic Jacobians; IMU preintegration with the OKVIS2-X covariance, bias/calibration Jacobians and Aria factory rectification; LiDAR point-cloud math — per-point covariance, plane fits, voxel maps and closed-form registration. [Read more on GitHub →](https://github.com/amin-abouee/apex-sensor-models)",
+      technologies: ["Rust", "Sensor Models", "Sensor Fusion"],
       links: [
         {
           type: "Source",
-          href: "https://github.com/amin-abouee/apex-solver/tree/main/crates/apex-camera-models",
+          href: "https://github.com/amin-abouee/apex-sensor-models",
           icon: <Icons.github className="size-3" />,
         },
+        {
+          type: "Website",
+          href: "https://amin-abouee.github.io/apex-sensor-models/",
+          icon: <Icons.globe className="size-3" />,
+        },
       ],
-      image: "/apex-camera-models-icon-light.jpg",
-      imageDark: "/apex-camera-models-icon-dark.jpg",
+      image: "/apex-sensor-models-icon-light.jpg",
+      imageDark: "/apex-sensor-models-icon-dark.jpg",
       video: "",
     },
     {
@@ -229,13 +239,18 @@ export const DATA = {
       dates: "2025 - Present",
       active: true,
       description:
-        "Lie group manifolds — SE(2), SE(3), SO(2), SO(3), SE₂(3), SGal(3), Sim(3) and Rⁿ — with analytic Jacobians, exp/log maps, adjoints and ⊞/⊟ operators, following manif conventions (w-first quaternions, [ρ, θ] twists). 0.5.0 fixes the SGal(3) group law and adds capability traits, checked constructors and hierarchical errors. [Read more on GitHub →](https://github.com/amin-abouee/apex-solver/tree/main/crates/apex-manifolds)",
+        "Lie group manifolds — SE(2), SE(3), SO(2), SO(3), SE₂(3), SGal(3), Sim(3) and Rⁿ — with analytic Jacobians, exp/log maps, adjoints and ⊞/⊟ operators, following manif conventions (w-first quaternions, [ρ, θ] twists). 0.6.0 adds the HasRotation/HasTranslation3 capability traits, derives Debug throughout and fixes SE2/SO2/Rn/SGal3 calculus; spline math moved to apex-cv. [Read more on GitHub →](https://github.com/amin-abouee/apex-solver/tree/main/crates/apex-manifolds)",
       technologies: ["Rust", "Lie Groups", "State Estimation"],
       links: [
         {
           type: "Source",
           href: "https://github.com/amin-abouee/apex-solver/tree/main/crates/apex-manifolds",
           icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Website",
+          href: "https://amin-abouee.github.io/apex-solver/manifolds/",
+          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "/apex-manifolds-icon-light.jpg",
@@ -248,13 +263,18 @@ export const DATA = {
       dates: "2025 - Present",
       active: true,
       description:
-        "unsafe-free I/O for robotics data: pose graphs (G2O, TORO, BAL), a format-agnostic bag reader/writer over ROS 1, ROS 2 (SQLite3 + MCAP) and Meta VRS, ROS 1 ⇄ ROS 2 transcoding, live DDS subscription and a unified TUM/ASL/Nanos trajectory loader — plus eleven CLI binaries. [Read more on GitHub →](https://github.com/amin-abouee/apex-solver/tree/main/crates/apex-io)",
+        "unsafe-free I/O for robotics data: pose graphs (G2O, TORO, BAL), a format-agnostic bag reader/writer over ROS 1, ROS 2 (SQLite3 + MCAP) and Meta VRS, ROS 1 ⇄ ROS 2 transcoding, live DDS subscription and a unified TUM/ASL/Nanos trajectory loader — plus eleven CLI binaries. 0.6.0 adds Aria stereo pairs, valid-IMU filtering and factory rectification. [Read more on GitHub →](https://github.com/amin-abouee/apex-io)",
       technologies: ["Rust", "ROS 2", "Data Pipelines"],
       links: [
         {
           type: "Source",
-          href: "https://github.com/amin-abouee/apex-solver/tree/main/crates/apex-io",
+          href: "https://github.com/amin-abouee/apex-io",
           icon: <Icons.github className="size-3" />,
+        },
+        {
+          type: "Website",
+          href: "https://amin-abouee.github.io/apex-io/",
+          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "/apex-io-icon-light.jpg",

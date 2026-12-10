@@ -11,7 +11,7 @@ export default function ProjectsSection() {
                 <h2 className="text-xl font-bold tracking-tight">Open-source Projects</h2>
                 <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
                     The APEX ecosystem — Rust tools for robot state estimation, from
-                    factor-graph solvers to camera models and data pipelines.
+                    factor-graph solvers to sensor models and data pipelines.
                 </p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 auto-rows-fr">

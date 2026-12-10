@@ -1,6 +1,6 @@
-// Detail-page content for the three workspace crates, transcribed from their
+// Detail-page content for the companion crates, transcribed from their
 // READMEs and source trees (checked against Cargo.toml + src/ exports):
-//   apex-camera-models 0.5.0 · apex-manifolds 0.5.0 · apex-io 0.5.0.
+//   apex-sensor-models 0.7.0 · apex-manifolds 0.6.0 · apex-io 0.7.0.
 
 import type { WorkVideo } from "@/components/video-gallery";
 
@@ -29,34 +29,36 @@ export type CratePage = {
   sections: CrateSection[];
 };
 
-const repo = "https://github.com/amin-abouee/apex-solver/tree/main/crates";
+const solverRepo = "https://github.com/amin-abouee/apex-solver/tree/main/crates";
+const sensorRepo = "https://github.com/amin-abouee/apex-sensor-models";
+const ioRepo = "https://github.com/amin-abouee/apex-io";
 
 export const apexCrates: Record<string, CratePage> = {
-  "apex-camera-models": {
-    title: "apex camera models",
+  "apex-sensor-models": {
+    title: "apex sensor models",
     tagline:
-      "Comprehensive camera projection models for bundle adjustment, SLAM and structure-from-motion — every model with analytic Jacobians.",
-    version: "0.5.0",
+      "Sensor models for robotics and SLAM — twelve camera projection models with analytic Jacobians, IMU preintegration and LiDAR point-cloud math.",
+    version: "0.7.0",
     links: [
-      { label: "Source", href: `${repo}/apex-camera-models` },
-      { label: "Cookbook", href: `${repo}/apex-camera-models/doc/cookbook` },
-      { label: "crates.io", href: "https://crates.io/crates/apex-camera-models" },
-      { label: "docs.rs", href: "https://docs.rs/apex-camera-models" },
+      { label: "Source", href: sensorRepo },
+      { label: "Cookbook", href: "https://amin-abouee.github.io/apex-sensor-models/" },
+      { label: "crates.io", href: "https://crates.io/crates/apex-sensor-models" },
+      { label: "docs.rs", href: "https://docs.rs/apex-sensor-models" },
     ],
     overview: [
-      "A collection of camera projection models used in bundle adjustment, visual SLAM, visual odometry and structure-from-motion. Every model implements the same CameraModel trait — projection, unprojection, analytic point / pose / intrinsic Jacobians and parameter validation — so geometries can be swapped without touching the optimizer.",
-      "Models follow the standard computer-vision RDF frame (+Z forward) except the BAL Pinhole family, which uses the Bundler convention (-Z forward). Each model's source file links to the matching cookbook chapter, which is the canonical source for projection equations, inverse-projection strategies, parameter layouts and validity conditions.",
+      "A collection of the sensor models used in bundle adjustment, visual SLAM, visual-inertial odometry, LiDAR-inertial odometry and structure-from-motion. Every camera model implements the same CameraModel trait — projection, unprojection, analytic point / pose / intrinsic Jacobians and parameter validation — so geometries can be swapped without touching the optimizer. The imu and lidar modules provide the matching preintegration and point-cloud primitives with no dependency on an optimizer; the factors that turn them into residuals live in apex-solver.",
+      "Camera models follow the standard computer-vision RDF frame (+Z forward) except the BAL Pinhole family, which uses the Bundler convention (-Z forward). Each model's source file links to the matching cookbook chapter, which is the canonical source for projection equations, inverse-projection strategies, parameter layouts and validity conditions. 0.6.0 renamed the crate from apex-camera-models and added the imu and lidar modules; 0.7.0 aligns the apex-manifolds dependency with the 1.7 / 0.7 ecosystem.",
     ],
     features: [
       {
         title: "Analytic Jacobians",
         detail:
-          "Every model provides exact derivatives: point ∂(u,v)/∂(x,y,z), pose ∂(u,v)/∂(pose) for SE(3) optimization, and intrinsic ∂(u,v)/∂(camera_params).",
+          "Every camera model provides exact derivatives: point ∂(u,v)/∂(x,y,z), pose ∂(u,v)/∂(pose) for SE(3) optimization, and intrinsic ∂(u,v)/∂(camera_params).",
       },
       {
         title: "Compile-time optimization presets",
         detail:
-          "Const-generic presets pick what is optimized: BundleAdjustment, SelfCalibration, OnlyPose, OnlyLandmarks, OnlyIntrinsics — no runtime branching in the hot path.",
+          "apex-solver's ProjectionFactor picks what is optimized: BundleAdjustment, SelfCalibration, OnlyPose, OnlyLandmarks, OnlyIntrinsics — no runtime branching in the hot path.",
       },
       {
         title: "Conversion between models",
@@ -74,12 +76,35 @@ export const apexCrates: Record<string, CratePage> = {
           "Fisheye62 and Fisheye624 (LaMAria's RAD_TAN_THIN_PRISM_FISHEYE) with analytic Jacobians and Newton unprojection; Aria's single-focal vectors convert with from_aria_params / to_aria_params. projection_deficit gives the signed depth deficit outside each model's domain.",
       },
       {
+        title: "IMU preintegration (0.6.0)",
+        detail:
+          "Midpoint ImuPreintegration in the body frame at t0: the four-component OKVIS2-X covariance, SE₂(3) and SGal(3) increments, first-order Jacobians for the gyro/accel biases and the 26-DoF hardware calibration, plus ImuRectification for Aria factory calibration (json feature).",
+      },
+      {
+        title: "LiDAR point-cloud math (0.6.0)",
+        detail:
+          "Per-point range/bearing covariance, mergeable Moments, plane fits with propagated uncertainty (fit_plane, fit_plane_pca, fit_plane_irls), edge extraction, sparse voxel maps (VoxelHash, VoxelMap, VoxelPlaneMap) and closed-form registration (align_kabsch, nearest_neighbors).",
+      },
+      {
         title: "Comprehensive validation",
         detail:
-          "Runtime checks for focal length finiteness and positivity, principal-point validity and model-specific ranges (UCM α ∈ [0,1], Double Sphere α ∈ [0,1], EUCM β > 0).",
+          "Runtime checks for focal length finiteness and positivity, principal-point validity, model-specific ranges (UCM α ∈ [0,1], Double Sphere α ∈ [0,1], EUCM β > 0) and degenerate or non-finite IMU/LiDAR input.",
       },
     ],
     sections: [
+      {
+        heading: "Modules",
+        intro:
+          "Three independent sensor families in one crate; none of them depends on an optimizer.",
+        columns: ["Module", "What it holds"],
+        rows: [
+          ["camera", "12 camera projection models with analytic point, pose and intrinsic Jacobians; convert_camera between models"],
+          ["imu", "ImuParameters, midpoint ImuPreintegration with OKVIS2-X covariance and bias/calibration Jacobians, ImuRectification for Aria factory calibration (json feature)"],
+          ["lidar", "point_covariance, Moments, plane fitting with uncertainty, edge features, voxel maps (VoxelHash, VoxelMap, VoxelPlaneMap) and align_kabsch"],
+        ],
+        note:
+          "The crate stops at the model: factors, robust losses and marginalization that consume these primitives are in apex-solver.",
+      },
       {
         heading: "Supported camera models",
         intro:
@@ -104,7 +129,7 @@ export const apexCrates: Record<string, CratePage> = {
       },
       {
         heading: "Optimization presets",
-        intro: "Compile-time const-generic presets decide which parameter blocks the solver differentiates.",
+        intro: "apex-solver's const-generic ProjectionFactor presets decide which parameter blocks the solver differentiates.",
         columns: ["Preset", "Optimizes", "Use"],
         rows: [
           ["BundleAdjustment", "pose + landmarks (fixed intrinsics)", "standard SfM / BA"],
@@ -121,10 +146,10 @@ export const apexCrates: Record<string, CratePage> = {
     title: "apex manifolds",
     tagline:
       "Lie group manifolds — SE(2), SE(3), SO(2), SO(3), SE₂(3), SGal(3), Sim(3) and Rⁿ — with analytic Jacobians for nonlinear optimization.",
-    version: "0.5.0",
+    version: "0.6.0",
     links: [
-      { label: "Source", href: `${repo}/apex-manifolds` },
-      { label: "Cookbook", href: `${repo}/apex-manifolds/doc/cookbook` },
+      { label: "Source", href: `${solverRepo}/apex-manifolds` },
+      { label: "Cookbook", href: "https://amin-abouee.github.io/apex-solver/manifolds/" },
       { label: "crates.io", href: "https://crates.io/crates/apex-manifolds" },
       { label: "docs.rs", href: "https://docs.rs/apex-manifolds" },
     ],
@@ -154,14 +179,14 @@ export const apexCrates: Record<string, CratePage> = {
           "A small-angle threshold (1e-10) guards every Taylor expansion, avoiding catastrophic cancellation in sin(θ)/θ and (1−cos θ)/θ² near zero — consistent with Sophus and GTSAM.",
       },
       {
-        title: "0.5.0 correctness round",
+        title: "0.6.0 capability traits",
         detail:
-          "SGal(3) compose/adjoint/exp fixed (time–velocity coupling) along with the act Jacobian's time column; checked constructors and fallible Rn operations replace silent NaN and panics; hierarchical ManifoldError (ElementError, TangentError, RnError, ManifoldTypeError).",
+          "HasRotation (SO3, SE3, SE23, Sim3, SGal3) and HasTranslation3 (SE3, SE23, Sim3, SGal3) join the capability set, Debug is derived on every group and tangent type, and the SE2/SO2/Rn/SGal3 calculus fixes land. The spline module moved to apex-cv.",
       },
       {
         title: "Compile-time group capabilities",
         detail:
-          "Factors state what the mathematics requires (ActsOnPoints3, RigidPose, HasVelocity, ConstDoF) instead of checking group names at runtime — a group that cannot do the job fails to compile.",
+          "Factors state what the mathematics requires (ActsOnPoints3, RigidPose, HasRotation, HasTranslation3, HasVelocity, ConstDoF) instead of checking group names at runtime — a group that cannot do the job fails to compile.",
       },
     ],
     sections: [
@@ -220,16 +245,16 @@ export const apexCrates: Record<string, CratePage> = {
     title: "apex io",
     tagline:
       "High-performance, unsafe-free I/O for robotics data — pose graphs, ROS 1/2 bags, VRS recordings and trajectories behind one streaming API.",
-    version: "0.5.0",
+    version: "0.7.0",
     links: [
-      { label: "Source", href: `${repo}/apex-io` },
-      { label: "Cookbook", href: `${repo}/apex-io/doc/cookbook` },
+      { label: "Source", href: ioRepo },
+      { label: "Cookbook", href: "https://amin-abouee.github.io/apex-io/" },
       { label: "crates.io", href: "https://crates.io/crates/apex-io" },
       { label: "docs.rs", href: "https://docs.rs/apex-io" },
     ],
     overview: [
       "File I/O for the data that robotics actually produces: pose graphs (G2O, TORO, BAL), ROS 1 .bag files, ROS 2 bags (SQLite3 and MCAP storage), Meta VRS / Project Aria recordings, and TUM / ASL-EuRoC trajectories — with topic and time-range filtering, raw and deserialized APIs, and a schema-driven ROS 1 ⇄ ROS 2 transcoder that needs no typed message structs.",
-      "The crate has been unsafe-free since 0.2.0: the four memmap2 sites became buffered whole-file reads (one allocation, no page-fault overhead, no soundness footgun), and large files are parsed in parallel with rayon. Since 0.5.0 a format-agnostic BagReader / BagIterator gives one pull API over every container, so a VIO front end can keep state between samples.",
+      "The crate has been unsafe-free since 0.2.0: the four memmap2 sites became buffered whole-file reads (one allocation, no page-fault overhead, no soundness footgun), and large files are parsed in parallel with rayon. Since 0.5.0 a format-agnostic BagReader / BagIterator gives one pull API over every container, so a VIO front end can keep state between samples. 0.6.0 adds Aria stereo pairs, valid-IMU filtering and factory rectification; 0.7.0 aligns the apex-manifolds and apex-sensor-models dependencies with the 1.7 / 0.7 ecosystem.",
     ],
     features: [
       {
@@ -251,6 +276,11 @@ export const apexCrates: Record<string, CratePage> = {
         title: "VRS / Project Aria (vrs feature)",
         detail:
           "A from-scratch safe-Rust reader and writer for Meta's VRS container, cross-checked against projectaria-tools; opening a 20 GB file reads only header, tags and index. Typed AriaRecording for IMU, baro, GPS and JPEG camera frames, plus LaMAria calibration and ground-truth readers.",
+      },
+      {
+        title: "Aria stereo and factory IMU (0.6.0)",
+        detail:
+          "into_stereo_pairs(tolerance_ns) yields the two hardware-synchronized SLAM cameras as StereoPair { left, right }, imu_samples(sensor) keeps only samples the device flagged valid, and imu_rectification(sensor) applies the factory calibration as M⁻¹ (raw − bias) from the VRS calib_json tag.",
       },
       {
         title: "Trajectories",
